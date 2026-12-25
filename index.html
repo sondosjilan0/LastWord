@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>SLA View</title>
+<meta name="claude:search" content="موقع بث عربي اسمه SLA View بثيم سينمائي داكن بالذهبي والبني، يعرض المسلسل الوثائقي آخر كلمة (The Last Word) عن رحلة اللغة العربية عبر الزمن. الصفحة الرئيسية فيها بوستر كبير ونبذة وتفاصيل العمل والتصنيفات والحلقات الثلاث بصور وأوصاف وشريط تقدم، وقسم متابعة المشاهدة وقائمتي وبحث. يشبه منصات البث ويعمل على الجوال والآيباد.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=Cinzel:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+  /* Dark Cinematic theme. Layout: sticky nav, poster hero with info beside it, continue watching, series details, episode cards, about, footer. */
+  :root {
+    --bg: #100D0D;
+    --surface: #211512;
+    --surface-2: #2e1f19;
+    --line: rgba(201, 163, 106, .2);
+    --fg: #F2E5D2;
+    --muted: #b8a58d;
+    --accent: #C9A36A;
+    --accent-hi: #e2c391;
+    --accent-red: #A82025;
+    --accent-ink: #1b1209;
+    --gold: linear-gradient(135deg, #e2c391, #C9A36A 55%, #b38848);
+    --font-display: "Alexandria", "IBM Plex Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
+    --font-latin: "Cinzel", "Times New Roman", Georgia, serif;
+    --font-body: "IBM Plex Sans Arabic", "Geeza Pro", "Segoe UI", Tahoma, system-ui, sans-serif;
+    --radius: 12px;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: env(safe-area-inset-top, 0px);
+    background: var(--bg);
+    z-index: 30;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2, h3 { text-wrap: balance; font-family: var(--font-display); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  #app { max-width: 1240px; margin: 0 auto; }
+  #view { animation: rise .4s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* Navigation bar */
+  .site-header {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 40;
+    background: rgba(16, 13, 13, .88);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+    margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    padding-inline: max(16px, env(safe-area-inset-left, 0px));
+  }
+  .header-inner {
+    max-width: 1240px; margin: 0 auto;
+    display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+    padding-block: 10px;
+  }
+  .logo { display: flex; align-items: center; }
+  .logo img { height: 54px; width: auto; display: block; }
+  footer .logo img { height: 46px; }
+  @media (max-width: 720px) { .logo img { height: 44px; } }
+  .nav { display: flex; gap: 6px; flex: 1; min-width: 0; }
+  .nav button {
+    padding: 6px 16px; border-radius: 999px; color: var(--muted); font-weight: 500; font-size: 15px;
+    white-space: nowrap; transition: color .15s, background .15s;
+  }
+  .nav button:hover { color: var(--fg); background: var(--surface); }
+  .nav button[aria-current="page"] { color: var(--accent-ink); background: var(--gold); font-weight: 600; }
+  @media (max-width: 720px) {
+    .header-inner { gap: 4px 12px; }
+    .nav { order: 3; flex-basis: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 4px; }
+    .nav::-webkit-scrollbar { display: none; }
+  }
+
+  /* Hero: poster + info. Phone: square crop of the poster, info underneath. Wide: poster fades out on the left, info on the right. */
+  .stage { position: relative; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); min-width: 0; }
+  .stage-art { position: relative; overflow: hidden; border-radius: 0 0 20px 20px; aspect-ratio: 4 / 3; max-height: 72vh; width: 100%; background: var(--surface); }
+  .stage-art img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; display: block; }
+  .stage-art::after {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(to top, var(--bg) 0%, rgba(16,13,13,0) 28%);
+  }
+  .intro {
+    position: relative; z-index: 2; margin-top: -40px; display: grid; gap: 14px; justify-items: start; max-width: 680px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .intro h1 {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    font-weight: 700; line-height: 1.15;
+  }
+  @media (min-width: 721px) {
+    .stage {
+      display: flex; align-items: center; overflow: hidden; border-radius: 0 0 20px 20px; background: var(--bg);
+      min-height: clamp(480px, 64vh, 640px);
+    }
+    .stage-art {
+      position: absolute; top: 0; left: 0; width: 82%; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0;
+      -webkit-mask-image: linear-gradient(to right, #000 74%, transparent 100%); mask-image: linear-gradient(to right, #000 74%, transparent 100%);
+    }
+    .stage-art img { object-position: 100% 50%; }
+    .stage-art::after { display: none; }
+    .intro { margin: 0; width: 38%; max-width: none; padding-block: 28px; padding-left: 8px; padding-right: max(28px, env(safe-area-inset-right, 0px)); }
+    .intro h1 {
+      position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal;
+      font-size: clamp(24px, 2.6vw, 34px);
+    }
+  }
+  .en-line {
+    font-family: var(--font-latin); font-size: 15px; font-weight: 700; letter-spacing: .34em;
+    width: fit-content; background: var(--gold);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: var(--accent);
+  }
+  .tag {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;
+    color: var(--accent); letter-spacing: .02em;
+  }
+  .tag::before { content: ""; width: 22px; height: 2px; background: var(--gold); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; color: var(--muted); font-size: 14.5px; }
+  .meta b { color: var(--fg); font-weight: 600; }
+  .pill {
+    border: 1px solid var(--line); border-radius: 6px; padding: 0 8px; font-size: 13px; color: var(--fg);
+    background: rgba(242,229,210,.06);
+  }
+  .blurb { color: #e3d6c2; font-size: 17px; max-width: 46ch; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 8px;
+    font-weight: 600; font-size: 16px; transition: transform .12s, filter .15s, background .15s, border-color .15s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn-primary { background: var(--gold); color: var(--accent-ink); }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-ghost { background: rgba(242,229,210,.1); border: 1px solid rgba(242,229,210,.14); }
+  .btn-ghost:hover { background: rgba(242,229,210,.18); border-color: var(--accent); }
+  .btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+  /* Sections */
+  .section { padding-block: 40px 6px; scroll-margin-top: 84px; }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .section-head h2 { font-size: 24px; font-weight: 700; }
+  .section-head h2::after { content: ""; display: block; width: 44px; height: 3px; margin-top: 6px; background: var(--gold); border-radius: 2px; }
+  .section-head span { color: var(--muted); font-size: 14px; }
+
+  /* Series details */
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 24px clamp(16px, 3vw, 30px); }
+  .panel h3 { font-size: 19px; margin-bottom: 10px; }
+  .panel .synopsis { color: #dccfbc; font-size: 17.5px; max-width: 78ch; }
+  .panel hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+  .kv { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
+  @media (min-width: 1000px) { .kv { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .kv dt { color: var(--muted); font-size: 14px; }
+  .kv dd { margin: 0; font-weight: 600; font-size: 16.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 4px 16px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line);
+    font-size: 14px; font-weight: 500; color: var(--accent-hi); transition: border-color .15s, background .15s;
+  }
+  button.chip:hover { border-color: var(--accent); background: #3a2820; }
+
+  /* Episode cards */
+  .ep-list { display: grid; gap: 14px; }
+  .ep {
+    display: grid; grid-template-columns: clamp(112px, 22vw, 190px) minmax(0, 1fr); gap: clamp(14px, 3vw, 26px); align-items: start;
+    padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); text-align: start;
+    transition: border-color .2s, transform .2s, box-shadow .2s;
+  }
+  .ep:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 10px 34px rgba(201,163,106,.16); }
+  .ep.current { border-color: var(--accent); }
+  .thumb { position: relative; overflow: hidden; background: var(--surface-2); max-width: 100%; }
+  .ep .thumb { aspect-ratio: 3 / 4; border-radius: 10px; }
+  .thumb img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .ep:hover .thumb img { transform: scale(1.06); }
+  .play-dot {
+    position: absolute; z-index: 2; top: 50%; right: 50%; transform: translate(50%, -50%) scale(.92);
+    width: 48px; height: 48px; border-radius: 50%; background: rgba(16,13,13,.66);
+    border: 2px solid rgba(242,229,210,.85); display: grid; place-items: center;
+    transition: transform .18s, background .18s, border-color .18s;
+  }
+  .play-dot svg { width: 18px; height: 18px; fill: #fff; margin-right: -2px; }
+  .ep:hover .play-dot, .cw:hover .play-dot { transform: translate(50%, -50%) scale(1.05); background: var(--accent); border-color: var(--accent); }
+  .ep:hover .play-dot svg, .cw:hover .play-dot svg { fill: var(--accent-ink); }
+  .bar { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(242,229,210,.28); }
+  .bar i { display: block; height: 100%; background: var(--accent-red); }
+  .ep-body { display: grid; gap: 8px; align-content: start; min-width: 0; padding-top: 2px; }
+  .ep h3 { font-size: clamp(17px, 2.4vw, 21px); font-weight: 600; line-height: 1.4; transition: color .2s; }
+  .ep:hover h3 { color: var(--accent-hi); }
+  .ep-meta { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; color: var(--muted); font-size: 13.5px; }
+  .ep-tag {
+    font-family: var(--font-latin); font-weight: 600; font-size: 12.5px; letter-spacing: .1em;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 0 10px; color: var(--accent-hi);
+  }
+  .ep p { color: #d0c2ad; font-size: 15.5px; line-height: 1.75; max-width: 70ch; }
+
+  /* Continue watching */
+  .rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding-bottom: 10px; scrollbar-width: thin; scrollbar-color: var(--surface-2) transparent; }
+  .cw { flex: 0 0 auto; width: clamp(250px, 34vw, 340px); scroll-snap-align: start; display: grid; gap: 8px; text-align: start; align-content: start; }
+  .cw .thumb { aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid transparent; transition: border-color .2s; }
+  .cw:hover .thumb { border-color: var(--accent); }
+  .cw:hover .thumb img { transform: scale(1.05); }
+  .cw strong { font-size: 16px; font-weight: 600; line-height: 1.4; }
+  .cw small { color: var(--muted); font-size: 13.5px; }
+
+  /* About */
+  .about-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 720px) { .about-grid { grid-template-columns: minmax(0, 1fr); } }
+  .about-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+  .about-card h3 { font-size: 18px; color: var(--accent-hi); margin-bottom: 8px; }
+  .about-card p { color: #dccfbc; font-size: 16.5px; }
+  .about-card.wide { grid-column: 1 / -1; }
+  .path { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 4px; }
+  .path .step { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 6px 18px; font-family: var(--font-display); font-weight: 600; }
+  .path .arr { color: var(--accent); font-size: 20px; }
+
+  /* Watch */
+  .watch { padding-top: 18px; }
+  .crumbs { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14.5px; margin-bottom: 14px; flex-wrap: wrap; }
+  .crumbs button { color: var(--muted); }
+  .crumbs button:hover { color: var(--accent-hi); }
+  .player {
+    position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+    background: #000; border: 1px solid var(--line);
+  }
+  .player video, .player iframe { width: 100%; height: 100%; display: block; background: #000; border: 0; }
+  .player img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .player .shade { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(16,13,13,.5); }
+  .player .center { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; padding: 16px; }
+  .big-play {
+    width: 78px; height: 78px; border-radius: 50%; background: var(--gold); display: grid; place-items: center;
+    transition: transform .15s;
+  }
+  .big-play:hover { transform: scale(1.06); }
+  .big-play svg { width: 30px; height: 30px; fill: var(--accent-ink); margin-right: -3px; }
+  .player .note { font-size: 14.5px; color: #f0e4d0; max-width: 36ch; }
+  .watch-info { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 36px; padding-block: 22px 4px; }
+  @media (max-width: 820px) { .watch-info { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+  .watch-info h1 { font-size: clamp(22px, 3.6vw, 32px); line-height: 1.35; }
+  .watch-info .meta { margin-top: 8px; }
+  .watch-info p.desc { margin-top: 12px; color: #dccfbc; max-width: 62ch; }
+  .next-box { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; align-content: start; }
+  .next-box h2 { font-size: 17px; }
+  .mini { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: center; text-align: start; padding: 6px; margin: -6px; border-radius: 10px; }
+  .mini:hover { background: var(--surface-2); }
+  .mini .thumb { aspect-ratio: 16 / 9; border-radius: 8px; }
+  .mini strong { display: block; font-size: 15px; line-height: 1.4; }
+  .mini small { color: var(--muted); font-size: 13px; }
+
+  /* Search and list */
+  .page-title { font-size: clamp(28px, 4vw, 38px); padding-top: 34px; margin-bottom: 16px; }
+  .q {
+    width: 100%; max-width: 640px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 13px 18px; font-size: 17px; color: var(--fg);
+  }
+  .q::placeholder { color: var(--muted); }
+  .q:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(201,163,106,.2); }
+  .sugg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .results { display: grid; gap: 10px; margin-top: 22px; max-width: 760px; }
+  .res { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); text-align: start; transition: border-color .2s; }
+  .res:hover { border-color: var(--accent); }
+  .res .thumb { aspect-ratio: 16 / 9; border-radius: 8px; }
+  .res strong { display: block; font-size: 16px; line-height: 1.4; }
+  .res small { color: var(--muted); font-size: 13.5px; }
+  .empty { color: var(--muted); padding: 20px 0; }
+  .empty-box { text-align: center; padding: 56px 16px; display: grid; gap: 14px; justify-items: center; }
+  .empty-box p { color: var(--muted); max-width: 36ch; }
+
+  footer {
+    margin-top: 64px; padding-block: 30px 44px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px;
+    display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between; align-items: center;
+  }
+  footer nav { display: flex; gap: 8px 22px; flex-wrap: wrap; }
+  footer nav button:hover { color: var(--accent-hi); }
+
+  .toast {
+    position: fixed; z-index: 60; left: 50%; transform: translate(-50%, 20px);
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface-2); border: 1px solid var(--line); padding: 10px 20px; border-radius: 10px;
+    font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: calc(100vw - 32px);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* About the project: team and acknowledgments */
+  .en-sub { display: block; margin-top: 4px; font-family: var(--font-latin); font-weight: 600; font-size: 13px; letter-spacing: .1em; line-height: 1.5; color: var(--muted); text-transform: none; }
+  .proj-head { padding-top: 34px; display: grid; gap: 14px; justify-items: start; }
+  .proj-head .page-title { padding-top: 0; margin-bottom: 0; }
+  .proj-head .page-title .en-sub { font-size: 15px; letter-spacing: .2em; color: var(--accent-hi); }
+  .proj-head .blurb .en-sub { letter-spacing: .04em; font-family: var(--font-body); font-weight: 400; font-size: 14px; }
+  .section-head h2 .en-sub { font-size: 13px; }
+  .team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 720px) { .team { grid-template-columns: minmax(0, 1fr); } }
+  .member {
+    position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+    padding: 24px 26px; display: grid; gap: 16px; align-content: start; transition: border-color .2s, transform .2s, box-shadow .2s;
+  }
+  .member::before { content: ""; position: absolute; top: 0; right: 0; width: 64px; height: 3px; background: var(--gold); }
+  .member:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 10px 34px rgba(201,163,106,.14); }
+  .member.wide { grid-column: 1 / -1; }
+  .role b { display: block; color: var(--accent-hi); font-size: 15.5px; font-weight: 600; }
+  .role .en-sub { margin-top: 2px; font-size: 12px; }
+  .member .name { font-family: var(--font-display); font-weight: 700; font-size: clamp(22px, 3vw, 28px); line-height: 1.35; }
+  .thanks { margin-top: 24px; color: #dccfbc; font-size: 17px; max-width: 62ch; }
+  .thanks .en-sub { font-family: var(--font-body); font-weight: 400; font-size: 14px; letter-spacing: .03em; }
+
+  /* Work vision: quotes */
+  .quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 720px) { .quotes { grid-template-columns: minmax(0, 1fr); } }
+  .quote {
+    position: relative; margin: 0; background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px;
+    padding: 46px 22px 20px; display: grid; gap: 14px; align-content: space-between;
+  }
+  .quote::before { content: "\201D"; position: absolute; top: 8px; right: 18px; font-family: var(--font-latin); font-size: 64px; line-height: 1; color: var(--accent); opacity: .55; }
+  .quote .q-label { font-size: 13px; color: var(--accent-hi); font-weight: 600; }
+  .quote blockquote { margin: 0; }
+  .quote blockquote p { font-family: var(--font-display); font-weight: 500; font-size: clamp(17px, 2.1vw, 19.5px); line-height: 1.95; color: var(--fg); }
+  .quote figcaption { display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .quote figcaption b { font-family: var(--font-display); font-size: 16px; }
+  .quote figcaption span { color: var(--accent-hi); font-size: 14.5px; }
+  .quote figcaption small { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+
+  /* Account box and sign-in window */
+  .userbox { position: relative; margin-inline-start: auto; }
+  .user-btn {
+    display: inline-flex; align-items: center; gap: 9px; padding: 5px 16px 5px 6px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line); font-weight: 500; font-size: 15px; color: var(--fg);
+    transition: border-color .15s, background .15s;
+  }
+  .user-btn:hover { border-color: var(--accent); background: var(--surface-2); }
+  .user-btn > svg { width: 22px; height: 22px; margin-inline-start: 8px; stroke: var(--accent); fill: none; stroke-width: 1.8; stroke-linecap: round; }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; line-height: 1;
+    background: var(--surface-2); border: 1.5px solid var(--accent);
+  }
+  .uname { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 520px) { .uname { display: none; } .user-btn { padding-right: 6px; } }
+  .umenu {
+    position: absolute; top: calc(100% + 8px); left: 0; min-width: 210px; z-index: 50; display: grid; padding: 8px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 50px rgba(0,0,0,.55);
+  }
+  .umenu .uhello { padding: 8px 12px; color: var(--muted); font-size: 14px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+  .umenu button { text-align: start; padding: 9px 12px; border-radius: 8px; font-size: 15px; }
+  .umenu button:hover { background: var(--surface-2); color: var(--accent-hi); }
+  .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 90; display: grid; place-items: center; padding: 16px; }
+  .modal-scrim { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(8,6,6,.74); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .modal-card {
+    position: relative; width: min(100%, 440px); max-height: 92vh; overflow-y: auto; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 20px; padding: 28px 24px 24px; box-shadow: 0 24px 80px rgba(0,0,0,.6);
+    animation: rise .3s ease both;
+  }
+  .modal-x { position: absolute; top: 12px; left: 12px; width: 36px; height: 36px; border-radius: 50%; color: var(--muted); font-size: 16px; }
+  .modal-x:hover { background: var(--surface-2); color: var(--fg); }
+  .modal h2 { font-size: 22px; margin-bottom: 6px; }
+  .modal .lead { color: var(--muted); }
+  .choices { display: grid; gap: 10px; margin-top: 20px; }
+  .choices .btn { justify-content: center; }
+  .seg { border: 0; padding: 0; margin: 18px 0 16px; min-width: 0; }
+  .seg legend { color: var(--muted); font-size: 14px; padding: 0; margin-bottom: 6px; }
+  .seg .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .seg label { cursor: pointer; position: relative; display: block; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg span { display: block; text-align: center; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); font-weight: 600; transition: background .15s, color .15s; }
+  .seg input:checked + span { background: var(--gold); color: var(--accent-ink); border-color: transparent; }
+  .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .field { display: grid; gap: 6px; margin-bottom: 16px; }
+  .field label, .field .lbl { color: var(--muted); font-size: 14px; }
+  .field input { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px; font-size: 16px; color: var(--fg); width: 100%; }
+  .field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(201,163,106,.2); }
+  .avatars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .avatars button { display: grid; justify-items: center; gap: 4px; padding: 12px 6px 10px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); transition: border-color .15s, background .15s; }
+  .av-e { font-size: 32px; line-height: 1.1; }
+  .av-n { font-size: 14px; color: var(--accent-hi); }
+  .avatars button:hover { border-color: var(--accent); }
+  .avatars button[aria-pressed="true"] { border-color: var(--accent); background: #3a2820; box-shadow: 0 0 0 2px rgba(201,163,106,.4); }
+  .err { color: #ff9a9e; font-size: 14px; min-height: 1.5em; margin-top: -6px; }
+
+  /* Orientation hint: tablets look best in landscape, phones in portrait */
+  .rotate { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100; background: var(--bg); padding: 24px; text-align: center; place-content: center; justify-items: center; gap: 14px; }
+  .rotate.dismissed { display: none !important; }
+  .rotate svg { width: 64px; height: 64px; stroke: var(--accent); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .rotate h2 { font-size: 26px; }
+  .rotate p { color: var(--muted); max-width: 32ch; }
+  .rotate .for-tablet, .rotate .for-phone { display: none; }
+  .rotate .for-tablet svg { animation: tilt 2.4s ease-in-out infinite; }
+  @keyframes tilt { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+  @media (pointer: coarse) and (min-width: 700px) and (orientation: portrait) { .rotate { display: grid; } .rotate .for-tablet { display: grid; justify-items: center; gap: 14px; } }
+  @media (pointer: coarse) and (max-height: 520px) and (orientation: landscape) { .rotate { display: grid; } .rotate .for-phone { display: grid; justify-items: center; gap: 14px; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+
+</head>
+<body>
+<div id="app" dir="rtl" lang="ar">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="#home" aria-label="SLA View، الرئيسية"><img src="logo.png" alt="SLA View — Movies &amp; Series"></a>
+      <nav class="nav" aria-label="التنقل الرئيسي">
+        <button type="button" data-nav="home">الرئيسية</button>
+        <button type="button" data-nav="series">المسلسل</button>
+        <button type="button" data-nav="list">قائمتي</button>
+        <button type="button" data-nav="search">بحث</button>
+        <button type="button" data-nav="project">عن المشروع</button>
+      </nav>
+      <div class="userbox" id="userbox"></div>
+    </div>
+  </header>
+  <main id="view"></main>
+  <footer>
+    <a class="logo" href="#home" aria-label="SLA View"><img src="logo.png" alt="SLA View — Movies &amp; Series"></a>
+    <span>© 2026 SLA View. جميع حقوق المشروع محفوظة.</span>
+    <nav aria-label="روابط التذييل">
+      <button type="button" data-nav="home">الرئيسية</button>
+      <button type="button" data-nav="series">المسلسل</button>
+      <button type="button" data-nav="list">قائمتي</button>
+      <button type="button" data-nav="search">بحث</button>
+      <button type="button" data-nav="project">عن المشروع</button>
+    </nav>
+  </footer>
+  <div class="modal" id="auth" hidden>
+    <div class="modal-scrim" data-auth="close"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button class="modal-x" type="button" data-auth="close" aria-label="إغلاق">✕</button>
+      <div id="auth-body"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="rotate" id="rotate" role="dialog" aria-label="اتجاه الشاشة">
+    <div class="for-tablet">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="6" width="36" height="52" rx="5"/><path d="M29 52h6"/></svg>
+      <h2>قلّب الآيباد بالعرض</h2>
+      <p>الموقع يظهر بأفضل شكل لما تكون الشاشة أفقية.</p>
+    </div>
+    <div class="for-phone">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="5"/><path d="M29 51h6"/></svg>
+      <h2>استخدم الجوال بالطول</h2>
+      <p>الموقع يظهر بأفضل شكل لما تكون الشاشة عمودية.</p>
+    </div>
+    <button class="btn btn-ghost" type="button" data-nav="dismiss">تابع على أي حال</button>
+  </div>
+</div>
+
+<script>
+/* ===== بيانات المسلسل: عدّل هنا ===== */
+var SERIES = {
+  title: "آخر كلمة",
+  titleEn: "THE LAST WORD",
+  tag: "مسلسل وثائقي",
+  poster: "poster.jpg",
+  year: 2026,
+  age: "للجميع",
+  duration: "3 إلى 5 دقائق",
+  language: "العربية",
+  subtitles: "العربية، الإنجليزية",
+  country: "المملكة العربية السعودية",
+  producer: "فريق آخر كلمة",
+  type: "مسلسل وثائقي",
+  status: "مكتمل",
+  quality: "HD",
+  narration: "راوي واحد",
+  genres: ["ثقافي", "تاريخي"],
+  tags: ["التعليم", "التاريخ", "الثقافة", "الهوية", "التراث", "اللغة العربية"],
+  tagline: "رحلة اللغة العربية بين الماضي والمستقبل",
+  blurb: "رحلة وثائقية قصيرة تأخذنا عبر الزمن لاستكشاف حكاية اللغة العربية.",
+  synopsis: "رحلة وثائقية قصيرة تأخذنا عبر الزمن لاستكشاف حكاية اللغة العربية؛ من جذورها ومكانتها عند العرب، مروراً بالتغيرات التي طرأت على استخدامها في عصرنا الحديث، وصولاً إلى أهمية الحفاظ عليها والاعتزاز بها.",
+  idea: "رحلة وثائقية قصيرة تتبّع حكاية اللغة العربية عبر الزمن، من جذورها قبل الإسلام إلى حضورها في عصرنا الحديث.",
+  vision: {
+    king: "إنَّ لغتنا العربية لغة حضارة وثقافة وقبل ذلك لغة الدين القويم، ومن هنا فإنها لغة عالمية كبرى شملت المعتقدات والثقافات والحضارات، ودخلت في مختلف المجتمعات العالمية، وهي مثال اللغة الحية التي تؤثر وتتأثر بغيرها من اللغات.",
+    kingName: "خادم الحرمين الشريفين",
+    kingTitle: "الملك سلمان بن عبدالعزيز آل سعود",
+    own: "حين بدأت العمل على «آخر كلمة»، أردت أن أذكّر نفسي ومن يشاهدها بأن العربية ليست ماضياً نحتفي به فقط، بل هوية نعيشها كل يوم. رؤيتي أن تعود الفصحى إلى أحاديثنا بلا تكلف، وأن نعتز بلغتنا وننفتح على غيرها دون أن نتخلى عن هويتنا."
+  }
+};
+/* secs: مدة الحلقة بالثواني، img: صورة الحلقة، videoUrl: رابط مشغل Vimeo، poster: لقطة الغلاف قبل التشغيل */
+var EPISODES = [
+  { n: 1, label: "الحلقة الأولى", title: "جذور الحكاية", secs: 94, img: "ep1.jpg", desc: "رحلة إلى بدايات اللغة العربية قبل الإسلام، وكيف كانت جزءاً من حياة العرب وثقافتهم، ومصدراً لفخرهم واعتزازهم.", videoUrl: "https://player.vimeo.com/video/1257865870", poster: "ep1.jpg" },
+  { n: 2, label: "الحلقة الثانية", title: "حين خفت الصوت", secs: 120, img: "ep2-cover.jpg", imgPos: "48% 50%", desc: "كيف أصبحت العامية أكثر حضوراً في حياتنا اليومية؟ وكيف بدأنا نبتعد عن بعض مفردات لغتنا الفصحى دون أن نشعر؟", videoUrl: "https://player.vimeo.com/video/1257865871", poster: "ep2-cover.jpg" },
+  { n: 3, label: "الحلقة الثالثة", title: "ليست الكلمة الأخيرة", secs: 124, img: "ep3-cover.jpg", imgPos: "68% 50%", desc: "دعوة لإعادة اكتشاف لغتنا والاعتزاز بها، مع الانفتاح على اللغات الأخرى، وإدراك أن التطور لا يعني التخلي عن هويتنا.", videoUrl: "https://player.vimeo.com/video/1257865873", poster: "ep3-cover.jpg" }
+];
+/* تقدم مشاهدة تجريبي لعرض قسم متابعة المشاهدة. احذف السطر ليختفي القسم إلى أن يبدأ المشاهد أول حلقة. */
+var DEMO_PROGRESS = {}; /* مثال: { 1: 0.4 } يعرض الحلقة الأولى بتقدم 40% في قسم متابعة المشاهدة */
+/* ==================================== */
+
+var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>';
+
+/* لقطات 16:9 تُقصّ من البوستر، وتُستبدل بلقطات الحلقات لاحقاً */
+var CROPS = [
+  { o: "10% 50%", s: 2.8 },
+  { o: "96% 42%", s: 3 },
+  { o: "27% 70%", s: 3 }
+];
+function crop(n) {
+  var c = CROPS[(n - 1) % CROPS.length];
+  return '<img src="' + SERIES.poster + '" alt="" loading="lazy" style="transform:scale(' + c.s + ');transform-origin:' + c.o + '">';
+}
+
+function $(sel, root) { return (root || document).querySelector(sel); }
+function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+function epImg(e) { return '<img src="' + e.img + '" alt="" loading="lazy"' + (e.imgPos ? ' style="object-position:' + e.imgPos + '"' : "") + ">"; }
+function fmtDur(secs) {
+  var total = Math.round(secs), m = Math.floor(total / 60), s = total % 60, out = [];
+  if (m === 1) out.push("دقيقة"); else if (m === 2) out.push("دقيقتان"); else if (m > 2) out.push(m + (m <= 10 ? " دقائق" : " دقيقة"));
+  if (s === 1) out.push("ثانية"); else if (s === 2) out.push("ثانيتان"); else if (s > 2) out.push(s + (s <= 10 ? " ثوانٍ" : " ثانية"));
+  return out.join(" و");
+}
+
+/* تخزين خفيف في المتصفح مع بديل بالذاكرة */
+var mem = {};
+function load(k, d) {
+  try { var v = localStorage.getItem(k); if (v !== null) return JSON.parse(v); } catch (e) {}
+  return k in mem ? mem[k] : d;
+}
+function save(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+function getProgress(n) {
+  var p = load("sla-progress", {});
+  if (p[n] !== undefined) return p[n];
+  return DEMO_PROGRESS[n] || 0;
+}
+function inList() { return !!load("sla-list", false); }
+function listLabel() { return inList() ? "✓ في قائمتي" : "+ قائمتي"; }
+
+function metaRow() {
+  return '<div class="meta"><span class="pill">' + SERIES.age + '</span><span class="pill">' + SERIES.quality + '</span><b>' + SERIES.year + '</b><span>' +
+    EPISODES.length + ' حلقات</span><span>' + SERIES.genres.join(" · ") + '</span></div>';
+}
+
+/* ---------- الصفحة الرئيسية ---------- */
+function stage() {
+  var actions = '<a class="btn btn-primary" href="#ep-1">' + PLAY + "شاهد الآن</a>" +
+    '<a class="btn btn-ghost" href="#series">التفاصيل</a>' +
+    '<button class="btn btn-ghost" type="button" data-act="list">' + listLabel() + "</button>";
+  return '<section class="stage" aria-label="بوستر المسلسل"><div class="stage-art"><img src="' + SERIES.poster + '" alt="بوستر مسلسل ' + SERIES.title + ' — ' + SERIES.tagline + '" fetchpriority="high"></div>' +
+    '<div class="intro"><span class="tag">' + SERIES.tag + "</span>" +
+    "<h1>" + SERIES.title + '<span class="sr-only"> ' + SERIES.titleEn + "</span></h1>" +
+    '<span class="en-line" lang="en" dir="ltr">' + SERIES.titleEn + "</span>" + metaRow() +
+    '<p class="blurb">' + SERIES.blurb + "</p>" +
+    '<div class="actions">' + actions + "</div></div></section>";
+}
+
+function continueSection() {
+  var items = EPISODES.filter(function (e) { var p = getProgress(e.n); return p > 0 && p < 1; });
+  if (!items.length) return "";
+  return '<section class="section" aria-labelledby="cwh"><div class="section-head"><h2 id="cwh">متابعة المشاهدة</h2></div><div class="rail">' +
+    items.map(function (e) {
+      var p = getProgress(e.n), left = Math.max(1, Math.round(e.secs * (1 - p)));
+      return '<a class="cw" href="#ep-' + e.n + '"><div class="thumb">' + crop(e.n) + '<span class="play-dot">' + PLAY + '</span><div class="bar"><i style="width:' + Math.round(p * 100) + '%"></i></div></div>' +
+        "<strong>" + e.label + "</strong><small>" + SERIES.title + " · متبقي " + fmtDur(left) + "</small></a>";
+    }).join("") + "</div></section>";
+}
+
+function detailsSection() {
+  var rows = [
+    ["نوع العمل", SERIES.type], ["عدد الحلقات", EPISODES.length + " حلقات"], ["التصنيف", SERIES.genres.join("، ")],
+    ["اللغة", SERIES.language], ["سنة الإنتاج", SERIES.year], ["أسلوب السرد", SERIES.narration],
+    ["الفئة العمرية", SERIES.age], ["الترجمة", SERIES.subtitles],
+    ["بلد الإنتاج", SERIES.country], ["الإنتاج", SERIES.producer]
+  ].map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>"; }).join("");
+  return '<section class="section" id="details" aria-labelledby="dth"><div class="section-head"><h2 id="dth">تفاصيل المسلسل</h2><span>' + SERIES.status + "</span></div>" +
+    '<div class="panel"><h3>نبذة عن المسلسل</h3><p class="synopsis">' + SERIES.synopsis + "</p><hr>" +
+    '<dl class="kv">' + rows + "</dl></div></section>";
+}
+
+function epRows(current) {
+  return '<div class="ep-list">' + EPISODES.map(function (e) {
+    var p = getProgress(e.n);
+    var status = p >= 1 ? "تمت المشاهدة" : p > 0 ? "شاهدت " + Math.round(p * 100) + "%" : "";
+    return '<a class="ep' + (current === e.n ? " current" : "") + '" href="#ep-' + e.n + '">' +
+      '<div class="thumb">' + epImg(e) + '<span class="play-dot">' + PLAY + '</span><div class="bar"><i style="width:' + Math.round(p * 100) + '%"></i></div></div>' +
+      '<div class="ep-body"><h3>' + e.label + "</h3>" +
+      '<div class="ep-meta"><span class="ep-tag" dir="ltr" lang="en">Episode ' + pad2(e.n) + "</span><span>" + fmtDur(e.secs) + "</span>" + (status ? "<span>· " + status + "</span>" : "") + "</div>" +
+      "<p>" + e.desc + "</p></div></a>";
+  }).join("") + "</div>";
+}
+
+function episodesSection() {
+  return '<section class="section" id="episodes" aria-labelledby="eph"><div class="section-head"><h2 id="eph">الحلقات</h2><span>الموسم الأول · ' + EPISODES.length + " حلقات</span></div>" + epRows(0) + "</section>";
+}
+
+function quoteBlock(label, text, who, role, src) {
+  return '<figure class="quote"><span class="q-label">' + label + "</span><blockquote><p>" + text + "</p></blockquote>" +
+    "<figcaption><b>" + who + "</b><span>" + role + "</span>" + (src ? "<small>" + src + "</small>" : "") + "</figcaption></figure>";
+}
+
+function aboutSection() {
+  return '<section class="section" id="about" aria-labelledby="abh"><div class="section-head"><h2 id="abh">عن العمل</h2></div><div class="about-grid">' +
+    '<div class="about-card wide"><h3>فكرة العمل</h3><p>' + SERIES.idea + "</p></div>" +
+    '<div class="about-card wide"><h3>رؤيا العمل</h3><div class="quotes">' +
+    quoteBlock("كلمة خادم الحرمين الشريفين", SERIES.vision.king, SERIES.vision.kingName, SERIES.vision.kingTitle, "") +
+    quoteBlock("كلمة فريق العمل", SERIES.vision.own, "فريق «" + SERIES.title + "»", "رؤيا العمل", "") +
+    "</div></div>" +
+    '<div class="about-card wide"><h3>مسار الحلقات</h3><div class="path"><span class="step">جذور</span><span class="arr" aria-hidden="true">←</span><span class="step">التغير</span><span class="arr" aria-hidden="true">←</span><span class="step">الاستمرار</span></div></div>' +
+    "</div></section>";
+}
+
+function homeView() {
+  return stage() + continueSection() + detailsSection() + episodesSection() + aboutSection();
+}
+
+/* ---------- المشاهدة ---------- */
+function watchView(n) {
+  var ep = EPISODES[n - 1];
+  var player = ep.videoUrl
+    ? '<iframe src="' + ep.videoUrl + '" title="' + ep.label + '" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'
+    : ep.src
+      ? '<video controls playsinline preload="metadata" src="' + ep.src + '"' + (ep.poster ? ' poster="' + ep.poster + '"' : "") + ' id="vid"></video>'
+      : crop(n) + '<div class="shade"></div>' +
+        '<div class="center"><button class="big-play" type="button" id="bigplay" aria-label="تشغيل الحلقة">' + PLAY + "</button>" +
+        '<p class="note">سيُضاف فيديو هذه الحلقة قريبًا.</p></div>
+  var others = EPISODES.filter(function (e) { return e.n !== n; }).map(function (e) {
+    return '<a class="mini" href="#ep-' + e.n + '"><div class="thumb">' + epImg(e) + "</div>" +
+      "<div><strong>" + e.label + "</strong><small>" + fmtDur(e.secs) + "</small></div></a>";
+  }).join("");
+  return '<div class="watch"><div class="crumbs"><button type="button" data-nav="home">الرئيسية</button><span>‹</span>' +
+    '<button type="button" data-nav="series">' + SERIES.title + "</button><span>‹</span><span>" + ep.label + "</span></div>" +
+    '<div class="player">' + player + "</div>" +
+    '<div class="watch-info"><div><h1>' + ep.label + "</h1>" +
+    '<div class="meta"><span class="ep-tag" dir="ltr" lang="en">Episode ' + pad2(n) + "</span><span>" + SERIES.title + "</span><span>الموسم الأول</span><span>" + fmtDur(ep.secs) + '</span><span class="pill">' + SERIES.age + "</span></div>" +
+    '<p class="desc">' + ep.desc + "</p></div>" +
+    '<aside class="next-box"><h2>حلقات أخرى</h2>' + others + "</aside></div>" +
+    '<section class="section" aria-labelledby="alleps"><div class="section-head"><h2 id="alleps">كل الحلقات</h2></div>' + epRows(n) + "</section></div>";
+}
+
+/* ---------- قائمتي ---------- */
+function listView() {
+  if (!inList()) {
+    return '<h1 class="page-title">قائمتي</h1><div class="empty-box"><p>قائمتك فارغة. أضف المسلسل ليظهر هنا.</p>' +
+      '<button class="btn btn-primary" type="button" data-act="list">+ أضف ' + SERIES.title + "</button></div>";
+  }
+  return '<h1 class="page-title">قائمتي</h1><div class="results"><a class="res" href="#series"><div class="thumb">' + crop(1) +
+    "</div><div><strong>" + SERIES.title + " · " + SERIES.titleEn + "</strong><small>" + SERIES.type + " · " + EPISODES.length + " حلقات</small></div></a>" +
+    '<div><button class="btn btn-ghost" type="button" data-act="list">إزالة من القائمة</button></div></div>';
+}
+
+/* ---------- البحث ---------- */
+function norm(s) {
+  return String(s).toLowerCase().replace(/[\u064B-\u065F\u0670]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+}
+function searchItems() {
+  var items = [{
+    html: '<a class="res" href="#series"><div class="thumb">' + crop(1) + "</div><div><strong>" + SERIES.title + " · " + SERIES.titleEn + "</strong><small>" + SERIES.type + " · " + EPISODES.length + " حلقات</small></div></a>",
+    hay: [SERIES.title, SERIES.titleEn, SERIES.type, SERIES.synopsis, SERIES.genres.join(" "), SERIES.tags.join(" ")].join(" ")
+  }];
+  EPISODES.forEach(function (e) {
+    items.push({
+      html: '<a class="res" href="#ep-' + e.n + '"><div class="thumb">' + epImg(e) + '</div><div><strong>' + e.label + "</strong><small>" + SERIES.title + " · " + fmtDur(e.secs) + "</small></div></a>",
+      hay: [e.label, e.title, e.desc, SERIES.title].join(" ")
+    });
+  });
+  return items;
+}
+function searchView() {
+  return '<h1 class="page-title">بحث</h1><label class="sr-only" for="q">ابحث عن مسلسل أو حلقة</label>' +
+    '<input id="q" class="q" type="search" placeholder="ابحث عن مسلسل أو حلقة أو تصنيف" autocomplete="off">' +
+    '<div class="sugg">' + SERIES.tags.map(function (t) { return '<button class="chip" type="button" data-q="' + t + '">' + t + "</button>"; }).join("") + "</div>" +
+    '<div class="results" id="results" aria-live="polite"></div>';
+}
+function renderResults(q) {
+  var box = $("#results"); if (!box) return;
+  var nq = norm(q.trim());
+  var hits = searchItems().filter(function (it) { return !nq || norm(it.hay).indexOf(nq) !== -1; });
+  box.innerHTML = hits.length ? hits.map(function (h) { return h.html; }).join("") : '<p class="empty">ما لقينا نتائج لـ «' + q.replace(/</g, "") + "». جرّب كلمة ثانية.</p>";
+}
+
+/* ---------- الحساب: تسجيل دخول بسيط أو ضيف ---------- */
+var AVATARS = [
+  { e: "🦋", n: "فراشة" }, { e: "🌸", n: "زهرة" }, { e: "🐰", n: "أرنب" },
+  { e: "🐼", n: "باندا" }, { e: "🦊", n: "ثعلب" }, { e: "🐻", n: "دب" },
+  { e: "🌷", n: "توليب" }, { e: "🐱", n: "قطة" }, { e: "🐬", n: "دولفين" }
+];
+var ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+var auth = { gender: null, avatar: null }, lastFocus = null;
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ESC_MAP[c]; }); }
+function getUser() { return load("sla-user", null); }
+function authEl() { return $("#auth"); }
+
+function renderUserBox() {
+  var box = $("#userbox"); if (!box) return;
+  var u = getUser();
+  if (!u) {
+    box.innerHTML = '<button class="user-btn" type="button" data-auth="open"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>تسجيل الدخول</button>';
+    return;
+  }
+  var name = u.guest ? "ضيف" : u.nick, av = u.guest ? "👤" : u.avatar;
+  box.innerHTML = '<button class="user-btn" type="button" data-auth="menu" aria-haspopup="true" aria-expanded="false"><span class="avatar" aria-hidden="true">' + av + '</span><span class="uname">' + esc(name) + "</span></button>" +
+    '<div class="umenu" id="umenu" hidden><div class="uhello">أهلاً، ' + esc(name) + "</div>" +
+    '<button type="button" data-auth="open">' + (u.guest ? "تسجيل الدخول" : "تعديل بياناتي") + "</button>" +
+    (u.guest ? "" : '<button type="button" data-auth="logout">تسجيل الخروج</button>') + "</div>";
+}
+function closeMenu() {
+  var um = $("#umenu"); if (!um) return;
+  um.hidden = true;
+  var t = $('[data-auth="menu"]'); if (t) t.setAttribute("aria-expanded", "false");
+}
+function toggleMenu(btn) {
+  var um = $("#umenu"); if (!um) return;
+  um.hidden = !um.hidden;
+  btn.setAttribute("aria-expanded", um.hidden ? "false" : "true");
+}
+
+function openAuth() {
+  var u = getUser();
+  closeMenu();
+  authEl().hidden = false;
+  if (u && !u.guest) showForm(u); else showChoose();
+}
+function closeAuth() {
+  authEl().hidden = true;
+  try { if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus(); } catch (e) {}
+}
+function showChoose() {
+  $("#auth-body").innerHTML = '<h2 id="auth-title">أهلاً بك في SLA View</h2><p class="lead">هل تريد تسجيل الدخول أم البقاء كضيف؟</p>' +
+    '<div class="choices"><button class="btn btn-primary" type="button" data-auth="form" id="first-focus">تسجيل الدخول</button>' +
+    '<button class="btn btn-ghost" type="button" data-auth="guest">البقاء كضيف</button></div>';
+  var f = $("#first-focus"); if (f) f.focus();
+}
+function showForm(u) {
+  auth.gender = u ? u.gender : null; auth.avatar = u ? u.avatar : null;
+  $("#auth-body").innerHTML = '<h2 id="auth-title">' + (u ? "تعديل بياناتي" : "تسجيل الدخول") + "</h2>" +
+    '<form id="auth-form" novalidate>' +
+    '<fieldset class="seg"><legend>الجنس</legend><div class="opts">' +
+    '<label><input type="radio" name="g" value="m" id="g-m"><span>ذكر</span></label>' +
+    '<label><input type="radio" name="g" value="f" id="g-f"><span>أنثى</span></label></div></fieldset>' +
+    '<div class="field"><label for="nick">الاسم المستعار</label><input id="nick" type="text" maxlength="20" autocomplete="off" placeholder="اكتب الاسم الذي يعجبك …"></div>' +
+    '<div class="field"><span class="lbl" id="av-label">الصورة الرمزية</span><div class="avatars" id="avatars" role="group" aria-labelledby="av-label"></div></div>' +
+    '<p class="err" id="auth-err" role="alert"></p>' +
+    '<div class="choices"><button class="btn btn-primary" type="submit">دخول</button>' +
+    '<button class="btn btn-ghost" type="button" data-auth="' + (u ? "close" : "back") + '">' + (u ? "إلغاء" : "رجوع") + "</button></div></form>";
+  if (u) { $("#nick").value = u.nick; var r = $("#g-" + u.gender); if (r) r.checked = true; }
+  renderAvatars();
+  var n = $("#nick"); if (n && !u) n.focus();
+}
+function renderAvatars() {
+  var ok = AVATARS.some(function (a) { return a.e === auth.avatar; });
+  if (!ok) auth.avatar = AVATARS[0].e;
+  $("#avatars").innerHTML = AVATARS.map(function (a) {
+    return '<button type="button" data-auth="avatar" data-av="' + a.e + '" aria-pressed="' + (a.e === auth.avatar) + '"><span class="av-e" aria-hidden="true">' + a.e + '</span><span class="av-n">' + a.n + "</span></button>";
+  }).join("");
+}
+
+document.addEventListener("click", function (e) {
+  var um = $("#umenu");
+  if (um && !um.hidden && !e.target.closest("#userbox")) closeMenu();
+  var b = e.target.closest("[data-auth]"); if (!b) return;
+  var a = b.getAttribute("data-auth");
+  if (a === "open") { lastFocus = $("#userbox button"); openAuth(); }
+  else if (a === "menu") { toggleMenu(b); }
+  else if (a === "form") { showForm(null); }
+  else if (a === "back") { showChoose(); }
+  else if (a === "guest") { save("sla-user", { guest: true }); closeAuth(); renderUserBox(); toast("تتصفح الآن كضيف"); }
+  else if (a === "close") { closeAuth(); }
+  else if (a === "logout") { save("sla-user", null); renderUserBox(); toast("تم تسجيل الخروج"); }
+  else if (a === "avatar") { auth.avatar = b.getAttribute("data-av"); renderAvatars(); }
+});
+document.addEventListener("submit", function (e) {
+  if (e.target.id !== "auth-form") return;
+  e.preventDefault();
+  var nick = $("#nick").value.trim(), err = $("#auth-err");
+  if (!auth.gender) { err.textContent = "اختر الجنس أولاً"; return; }
+  if (!nick) { err.textContent = "اكتب اسماً مستعاراً"; $("#nick").focus(); return; }
+  save("sla-user", { guest: false, gender: auth.gender, nick: nick.slice(0, 20), avatar: auth.avatar });
+  closeAuth(); renderUserBox(); toast("أهلاً " + nick.slice(0, 20));
+});
+document.addEventListener("change", function (e) {
+  if (e.target.name === "g") { auth.gender = e.target.value; renderAvatars(); var er = $("#auth-err"); if (er) er.textContent = ""; }
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "Escape") return;
+  if (!authEl().hidden) closeAuth();
+  closeMenu();
+});
+
+/* ---------- عن المشروع: فريق العمل والاعتمادات ---------- */
+var TEAM = [
+  { ar: "إعداد وإنتاج وتصميم المقاطع", en: "Clip Preparation, Production & Design", name: "رهف أوسان علي" },
+  { ar: "تطوير الموقع الإلكتروني", en: "Website Development", name: "S.Jilan" },
+  { ar: "المعلمة المشرفة", en: "Supervising Teacher", name: "وفاء الغامدي" },
+  { ar: "قائدة المدرسة", en: "School Principal", name: "امل الشمراني" },
+  { ar: "المدرسة", en: "School", name: "الثانوية الثالثة بعد المئة", wide: true }
+];
+
+function projectView() {
+  var cards = TEAM.map(function (m) {
+    return '<div class="member' + (m.wide ? " wide" : "") + '"><div class="role"><b>' + m.ar + '</b><span class="en-sub" lang="en">' + m.en.replace(/&/g, "&amp;") + "</span></div>" +
+      '<div class="name"><bdi>' + m.name + "</bdi></div></div>";
+  }).join("");
+  return '<section class="proj-head"><span class="tag">SLA View</span>' +
+    '<h1 class="page-title">عن المشروع<span class="en-sub" lang="en">About the Project</span></h1>' +
+    '<p class="blurb">منصة عرض لمسلسل «' + SERIES.title + '» الوثائقي، وهي جزء من مشروع عن اللغة العربية.<span class="en-sub" lang="en">A showcase platform for the documentary series “The Last Word”, part of a project about the Arabic language.</span></p></section>' +
+    '<section class="section" aria-labelledby="teamh"><div class="section-head"><h2 id="teamh">فريق العمل والشكر والتقدير<span class="en-sub" lang="en">The Team &amp; Acknowledgments</span></h2></div>' +
+    '<div class="team">' + cards + "</div>" +
+    '<p class="thanks">شكر وتقدير لكل من ساهم في إنجاز هذا المشروع.<span class="en-sub" lang="en">Our sincere thanks to everyone who contributed to this project.</span></p></section>';
+}
+
+/* ---------- التوجيه ---------- */
+var toastTimer;
+function toast(msg) {
+  var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+}
+
+function route() {
+  var h = (location.hash || "").replace("#", ""), view = $("#view"), cur = "home", m, after = null;
+  if (h === "series") { view.innerHTML = homeView(); cur = "series"; after = "details"; }
+  else if (h === "list") { view.innerHTML = listView(); cur = "list"; }
+  else if (h === "search") { view.innerHTML = searchView(); cur = "search"; }
+  else if (h === "project") { view.innerHTML = projectView(); cur = "project"; }
+  else if ((m = /^ep-([1-9])$/.exec(h)) && EPISODES[+m[1] - 1]) { view.innerHTML = watchView(+m[1]); cur = "series"; }
+  else { view.innerHTML = homeView(); }
+  view.style.animation = "none"; void view.offsetWidth; view.style.animation = "";
+  document.querySelectorAll(".nav [data-nav]").forEach(function (b) {
+    if (b.getAttribute("data-nav") === cur) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  window.scrollTo(0, 0);
+  if (after) { var el = document.getElementById(after); if (el) setTimeout(function () { el.scrollIntoView(); }, 30); }
+
+  var bp = $("#bigplay");
+  if (bp) bp.addEventListener("click", function () { toast("أضف رابط المقطع ليبدأ التشغيل هنا"); });
+  var vid = $("#vid");
+  if (vid && m) {
+    var n = +m[1];
+    vid.addEventListener("loadedmetadata", function () {
+      var sp = getProgress(n);
+      if (vid.duration && sp > 0.02 && sp < 0.98) vid.currentTime = vid.duration * sp;
+    });
+    vid.addEventListener("timeupdate", function () {
+      if (!vid.duration) return;
+      var p = load("sla-progress", {}); p[n] = Math.min(1, vid.currentTime / vid.duration); save("sla-progress", p);
+    });
+  }
+  var q = $("#q");
+  if (q) { q.addEventListener("input", function () { renderResults(q.value); }); renderResults(""); }
+}
+
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("[data-nav], [data-act], [data-q]");
+  if (!b) return;
+  if (b.hasAttribute("data-q")) {
+    var term = b.getAttribute("data-q");
+    if (location.hash !== "#search") { save("sla-q", term); location.hash = "search"; setTimeout(function () { var q = $("#q"); if (q) { q.value = term; renderResults(term); } }, 60); }
+    else { var q2 = $("#q"); if (q2) { q2.value = term; renderResults(term); } }
+    return;
+  }
+  if (b.getAttribute("data-act") === "list") {
+    save("sla-list", !inList());
+    toast(inList() ? "أضيف المسلسل إلى قائمتك" : "أزيل المسلسل من قائمتك");
+    if (location.hash === "#list") route();
+    else document.querySelectorAll('[data-act="list"]').forEach(function (x) { x.textContent = listLabel(); });
+    return;
+  }
+  var t = b.getAttribute("data-nav");
+  if (t === "dismiss") { $("#rotate").classList.add("dismissed"); }
+  else if (t === "home" || t === "series" || t === "list" || t === "search" || t === "project") { location.hash = t; }
+});
+window.addEventListener("hashchange", route);
+renderUserBox();
+route();
+</script>
+
+</body>
+</html>
